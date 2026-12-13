@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillMatch – Smart Job Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f2;--surface:#fff;--ink:#14231f;--mute:#5d6b66;--line:#d9e0dc;--brand:#0b6e5c;--brand-ink:#fff;--hit:#d8f0e6;--hit-ink:#0b4d40;--miss:#fbe9e2;--miss-ink:#8a3a1f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--surface:#17251f;--ink:#e8f0ec;--mute:#9db0a8;--line:#2a3c34;--brand:#3fc3a4;--brand-ink:#08201a;--hit:#16463a;--hit-ink:#bff0df;--miss:#4a2a1e;--miss-ink:#f6c9b6}}
+:root[data-theme="dark"]{--bg:#0f1a17;--surface:#17251f;--ink:#e8f0ec;--mute:#9db0a8;--line:#2a3c34;--brand:#3fc3a4;--brand-ink:#08201a;--hit:#16463a;--hit-ink:#bff0df;--miss:#4a2a1e;--miss-ink:#f6c9b6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:1.6rem}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+nav button{border:0;background:none;color:var(--mute);font:600 .95rem Figtree,sans-serif;padding:8px 14px;border-radius:7px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-size:1.1rem;margin-bottom:10px}
+label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.row{display:flex;gap:8px}.row>input{flex:1}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:9px 14px;font:600 .95rem Figtree,sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:var(--brand);border:1px solid var(--brand)}
+.btn:disabled{opacity:.55;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:.85rem;border:1px solid var(--line);background:var(--bg)}
+.chip.hit{background:var(--hit);color:var(--hit-ink);border-color:transparent;font-weight:600}
+.chip.miss{background:none;color:var(--miss-ink);border:1px dashed var(--miss-ink)}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:1rem;line-height:1;padding:0}
+.sug .chip{cursor:pointer}
+.job{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:16px;margin-bottom:12px}
+.ring{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:700 1.15rem 'Bricolage Grotesque',sans-serif;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:56px;height:56px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
+.meta{color:var(--mute);font-size:.9rem;margin:2px 0 8px}
+.job h3{font-size:1.1rem}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.bar>div{min-width:140px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.note{font-size:.85rem;color:var(--mute);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.cand{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.cand:first-of-type{border-top:0}
+.hidden{display:none}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.site .wrap{padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.logo{font:700 1.35rem 'Bricolage Grotesque',sans-serif;color:var(--ink);text-decoration:none}
+.logo b{color:var(--brand)}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{color:var(--mute);text-decoration:none;font-weight:600;padding:7px 12px;border-radius:8px}
+.links a[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+.links a:hover{color:var(--ink)}.links a[aria-current="page"]:hover{color:var(--brand-ink)}
+a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding:36px 0 28px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:12px}
+.hero p{color:var(--mute);font-size:1.1rem;max-width:46ch;margin:0 0 18px}
+.sec{padding:26px 0}.sec>h2{font-size:1.5rem;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+.steps .panel b{display:block;margin-bottom:4px;font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem}
+.steps p,.prose p{margin:0;color:var(--mute)}
+.prose{max-width:70ch}.prose h3{margin:18px 0 6px}
+.prose code{background:var(--hit);color:var(--hit-ink);padding:2px 6px;border-radius:5px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--brand);color:var(--brand-ink);border-radius:14px;padding:22px}
+.cta .btn{background:var(--brand-ink);color:var(--brand)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0;color:var(--mute);font-size:.9rem}
+.view.hidden{display:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+</head>
+<body>
+<div class="site"><div class="wrap"><a class="logo" href="#home">Skill<b>Match</b></a>
+<nav class="links" aria-label="Main"><a href="#home">Home</a><a href="#jobs">Find jobs</a><a href="#employers">For employers</a><a href="#about">How it works</a></nav></div></div>
+<div class="wrap">
+<main>
+<section id="v-home" class="view">
+ <div class="hero">
+  <div>
+   <h2>Apply to jobs that actually fit your skills.</h2>
+   <p>Add what you know and SkillMatch ranks every opening by how well you match, shows exactly which skills you are missing, and helps employers find the right people faster.</p>
+   <label for="heroIn">Start with one skill</label>
+   <div class="row" style="max-width:420px"><input id="heroIn" list="skillList" placeholder="e.g. React" autocomplete="off"><button class="btn" id="heroGo">See my matches</button></div>
+  </div>
+  <div class="panel" id="heroCard" aria-live="polite"></div>
+ </div>
+ <div class="sec"><h2>How it works</h2>
+  <div class="steps">
+   <div class="panel"><b>1. List your skills</b><p>Type them in or tap quick-add chips. Change them any time.</p></div>
+   <div class="panel"><b>2. See ranked matches</b><p>Each job shows a match score and the skills you have or lack.</p></div>
+   <div class="panel"><b>3. Apply with confidence</b><p>Apply to strong fits, or see what to learn to reach the rest.</p></div>
+  </div></div>
+ <div class="sec"><h2>Best matches for your skills</h2><div id="featured"></div></div>
+ <div class="cta"><div><h3>Hiring?</h3><div>Post a role and get candidates ranked by skill match.</div></div><a class="btn" href="#employers" style="text-decoration:none">Post a job</a></div>
+</section>
+<section id="v-jobs" class="view hidden"><h2 style="margin-bottom:14px">Find jobs</h2>
+<div class="grid" id="seek">
+  <aside class="panel">
+    <h2>Your skills</h2>
+    <label for="skillIn">Add a skill</label>
+    <div class="row"><input id="skillIn" list="skillList" placeholder="e.g. Python" autocomplete="off"><button class="btn" id="addSkill">Add</button></div>
+    <datalist id="skillList"></datalist>
+    <div class="chips" id="mySkills" aria-live="polite"></div>
+    <label>Quick add</label>
+    <div class="chips sug" id="sug"></div>
+    <p class="note">Jobs rank by weighted match: required skills count double, nice-to-have skills count once.</p>
+  </aside>
+  <div>
+    <div class="bar">
+      <div><label for="minMatch">Minimum match: <b id="mmVal">0</b>%</label><input type="range" id="minMatch" min="0" max="100" step="10" value="0"></div>
+      <div><label for="type">Job type</label><select id="type"><option value="">All types</option><option>Full-time</option><option>Internship</option><option>Remote</option></select></div>
+      <div><label for="q">Search</label><input id="q" placeholder="Title or company"></div>
+    </div>
+    <div id="jobs"></div>
+  </div>
+</div></section>
+<section id="v-employers" class="view hidden"><h2 style="margin-bottom:14px">For employers</h2>
+<div class="grid" id="emp">
+  <form class="panel" id="postForm" onsubmit="return false">
+    <h2>Post a job</h2>
+    <label for="fTitle">Job title</label><input id="fTitle" placeholder="Data Analyst">
+    <label for="fCo">Company</label><input id="fCo" placeholder="Company name">
+    <label for="fType">Type</label><select id="fType"><option>Full-time</option><option>Internship</option><option>Remote</option></select>
+    <label for="fLoc">Location</label><input id="fLoc" placeholder="Mumbai">
+    <label for="fReq">Required skills (comma separated)</label><input id="fReq" placeholder="SQL, Python">
+    <label for="fPref">Nice-to-have skills</label><input id="fPref" placeholder="Tableau">
+    <div class="actions"><button class="btn" id="postBtn" type="button">Publish job</button></div>
+    <p class="note" id="postErr" role="alert"></p>
+  </form>
+  <div>
+    <div class="bar"><div><label for="jobPick">Candidates ranked for</label><select id="jobPick"></select></div></div>
+    <div class="panel" id="cands"></div>
+  </div>
+</div></section>
+<section id="v-about" class="view hidden"><div class="prose"><h2>How skill matching works</h2>
+<h3>The score</h3><p>Every job lists required and nice-to-have skills. A required skill is worth 2 points and a nice-to-have skill 1 point.</p>
+<h3>The formula</h3><p><code>match % = points you have / total points x 100</code></p>
+<h3>Example</h3><p>A job needs SQL, Excel, Statistics (required) and Python, Tableau (nice to have). That is 8 points. If you know SQL and Python you score 3 of 8, which is 38%.</p>
+<h3>Why it helps</h3><p>You see where you stand before applying, and employers can sort applicants by fit instead of reading every resume.</p>
+<h3>Built with</h3><div class="tags"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span></div>
+<p class="note">Jobs and candidates here are sample data. A production version would add accounts, a database and resume parsing.</p></div></section>
+</main>
+<footer>SkillMatch, a smart job portal with skill matching. Demo project.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SKILLS=["Python","SQL","Java","JavaScript","React","Node.js","HTML","CSS","Git","Docker","AWS","Machine Learning","Statistics","Tableau","Excel","Figma","Communication","Django","MongoDB","C++"];
+const jobs=[
+ {id:1,title:"Junior Data Analyst",co:"Finlytics",type:"Full-time",loc:"Mumbai",req:["SQL","Excel","Statistics"],pref:["Python","Tableau"]},
+ {id:2,title:"Frontend Developer",co:"Pixelcraft",type:"Remote",loc:"Remote",req:["JavaScript","React","HTML","CSS"],pref:["Git","Figma"]},
+ {id:3,title:"Backend Intern",co:"CloudNest",type:"Internship",loc:"Pune",req:["Python","Django","SQL"],pref:["Docker","Git"]},
+ {id:4,title:"ML Engineer",co:"Neuronix",type:"Full-time",loc:"Bengaluru",req:["Python","Machine Learning","Statistics"],pref:["AWS","Docker"]},
+ {id:5,title:"Full Stack Developer",co:"ShipFast",type:"Full-time",loc:"Mumbai",req:["JavaScript","Node.js","MongoDB","React"],pref:["AWS","Git"]},
+ {id:6,title:"Business Analyst Intern",co:"Marketwise",type:"Internship",loc:"Mumbai",req:["Excel","Communication"],pref:["SQL","Tableau"]}
+];
+const people=[
+ {name:"Aarav S.",skills:["Python","SQL","Statistics","Tableau","Excel"]},
+ {name:"Meera K.",skills:["JavaScript","React","HTML","CSS","Figma","Git"]},
+ {name:"Rohit P.",skills:["Java","SQL","Docker","AWS","Git"]},
+ {name:"Sana M.",skills:["Python","Machine Learning","Statistics","Django"]},
+ {name:"Dev T.",skills:["Excel","Communication","SQL"]}
+];
+let mine=["Python","SQL"], applied=new Set(), nextId=7;
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().toLowerCase();
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function score(job,skills){
+  const set=new Set(skills.map(norm));
+  const hitR=job.req.filter(s=>set.has(norm(s))), hitP=job.pref.filter(s=>set.has(norm(s)));
+  const total=job.req.length*2+job.pref.length;
+  const got=hitR.length*2+hitP.length;
+  return {pct:total?Math.round(got/total*100):0,hit:[...hitR,...hitP],miss:[...job.req.filter(s=>!hitR.includes(s)),...job.pref.filter(s=>!hitP.includes(s))],missReq:job.req.filter(s=>!hitR.includes(s))};
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+
+function renderSkills(){
+  $("mySkills").innerHTML=mine.length?mine.map(s=>`<span class="chip">${esc(s)}<button aria-label="Remove ${esc(s)}" data-rm="${esc(s)}">×</button></span>`).join(""):'<span class="note">Add skills to see your matches.</span>';
+  const have=new Set(mine.map(norm));
+  $("sug").innerHTML=SKILLS.filter(s=>!have.has(norm(s))).slice(0,10).map(s=>`<button class="chip" data-add="${esc(s)}">+ ${esc(s)}</button>`).join("");
+  renderJobs();
+}
+function addSkill(v){
+  v=v.trim(); if(!v) return;
+  if(mine.some(s=>norm(s)===norm(v))){toast(v+" is already added");return}
+  const known=SKILLS.find(s=>norm(s)===norm(v));
+  mine.push(known||v); $("skillIn").value=""; renderSkills();
+}
+function renderJobs(){
+  const min=+$("minMatch").value, type=$("type").value, q=norm($("q").value);
+  $("mmVal").textContent=min;
+  const list=jobs.map(j=>({j,m:score(j,mine)}))
+    .filter(x=>x.m.pct>=min&&(!type||x.j.type===type)&&(!q||norm(x.j.title+" "+x.j.co).includes(q)))
+    .sort((a,b)=>b.m.pct-a.m.pct);
+  $("jobs").innerHTML=list.length?list.map(({j,m})=>`
+  <article class="panel job">
+    <div class="ring" style="--p:${m.pct}" role="img" aria-label="${m.pct} percent match"><span>${m.pct}%</span></div>
+    <div>
+      <h3>${esc(j.title)}</h3>
+      <div class="meta">${esc(j.co)} · ${esc(j.loc)} · ${esc(j.type)}</div>
+      <div class="chips">${m.hit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join("")}${m.miss.map(s=>`<span class="chip miss" title="${j.req.includes(s)?"Required":"Nice to have"}">${esc(s)}</span>`).join("")}</div>
+      <div class="note">${m.missReq.length?"Missing required: "+esc(m.missReq.join(", ")):"You meet every required skill."}</div>
+      <div class="actions"><button class="btn" data-apply="${j.id}" ${applied.has(j.id)?"disabled":""}>${applied.has(j.id)?"Applied":"Apply now"}</button></div>
+    </div>
+  </article>`).join(""):'<div class="panel empty">No jobs match these filters. Lower the minimum match or add more skills.</div>';
+}
+function renderEmployer(){
+  const cur=$("jobPick").value;
+  $("jobPick").innerHTML=jobs.map(j=>`<option value="${j.id}">${esc(j.title)} – ${esc(j.co)}</option>`).join("");
+  if(cur) $("jobPick").value=cur;
+  const j=jobs.find(x=>x.id==$("jobPick").value)||jobs[0];
+  const rows=people.map(p=>({p,m:score(j,p.skills)})).sort((a,b)=>b.m.pct-a.m.pct);
+  $("cands").innerHTML=rows.map(({p,m})=>`<div class="cand"><div><b>${esc(p.name)}</b><div class="chips">${p.skills.map(s=>`<span class="chip ${m.hit.includes(s)?"hit":""}">${esc(s)}</span>`).join("")}</div></div><div style="text-align:right"><b style="font-size:1.3rem">${m.pct}%</b><div class="note">${m.missReq.length?m.missReq.length+" required missing":"All required met"}</div></div></div>`).join("");
+}
+const views=["home","jobs","employers","about"];
+function route(){
+  let h=location.hash.slice(1); if(!views.includes(h)) h="home";
+  views.forEach(v=>$("v-"+v).classList.toggle("hidden",v!==h));
+  document.querySelectorAll(".links a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+h)||0);
+  document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(h==="employers") renderEmployer();
+  if(h==="home") renderHome();
+  scrollTo(0,0);
+}
+function card(j,m){return `<article class="panel job"><div class="ring" style="--p:${m.pct}" role="img" aria-label="${m.pct} percent match"><span>${m.pct}%</span></div><div><h3>${esc(j.title)}</h3><div class="meta">${esc(j.co)} · ${esc(j.loc)} · ${esc(j.type)}</div><div class="chips">${m.hit.map(s=>`<span class="chip hit">${esc(s)}</span>`).join("")}${m.miss.map(s=>`<span class="chip miss">${esc(s)}</span>`).join("")}</div></div></article>`}
+function renderHome(){
+  const r=jobs.map(j=>({j,m:score(j,mine)})).sort((a,b)=>b.m.pct-a.m.pct);
+  $("featured").innerHTML=r.slice(0,3).map(x=>card(x.j,x.m)).join("")+'<a class="btn ghost" href="#jobs" style="text-decoration:none;display:inline-block">Browse all jobs</a>';
+  const t=r[0]; $("heroCard").innerHTML=`<div class="note" style="margin:0 0 8px">Your top match right now</div>`+card(t.j,t.m).replace('class="panel job"','class="job" style="padding:0;margin:0"');
+}
+$("heroGo").onclick=()=>{const v=$("heroIn").value; if(v.trim()) addSkill(v); location.hash="#jobs"};
+$("heroIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("heroGo").click()});
+window.addEventListener("hashchange",route);
+$("addSkill").onclick=()=>addSkill($("skillIn").value);
+$("skillIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSkill(e.target.value)}});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.rm){mine=mine.filter(s=>s!==t.dataset.rm);renderSkills()}
+  if(t.dataset.add) addSkill(t.dataset.add);
+  if(t.dataset.apply){applied.add(+t.dataset.apply);renderJobs();toast("Application sent")}
+});
+["minMatch","type","q"].forEach(id=>$(id).addEventListener("input",renderJobs));
+$("jobPick").onchange=renderEmployer;
+$("postBtn").onclick=()=>{
+  const split=v=>v.split(",").map(s=>s.trim()).filter(Boolean);
+  const title=$("fTitle").value.trim(),co=$("fCo").value.trim(),req=split($("fReq").value);
+  if(!title||!co||!req.length){$("postErr").textContent="Enter a title, a company and at least one required skill.";return}
+  $("postErr").textContent="";
+  jobs.push({id:nextId++,title,co,type:$("fType").value,loc:$("fLoc").value.trim()||"Not specified",req,pref:split($("fPref").value)});
+  ["fTitle","fCo","fLoc","fReq","fPref"].forEach(i=>$(i).value="");
+  $("jobPick").value=jobs[jobs.length-1].id; renderEmployer(); renderJobs(); toast("Job published");
+};
+$("skillList").innerHTML=SKILLS.map(s=>`<option value="${s}">`).join("");
+renderSkills();route();
+</script>
+</body>
+</html>
